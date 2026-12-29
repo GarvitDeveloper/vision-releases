@@ -25,7 +25,8 @@ An account is needed to use the app. It is stored with Supabase, a hosting compa
 | Project names and instructions, the last part of each folder's name, task titles, and times | To keep your list of work with your account |
 | Short descriptions of what the agent did, such as "Read notes.txt", and whether you allowed it | So that you have a record. These can contain file names and web addresses |
 | Message text and tool output | Only if you turn on "Sync message text". It is off at first |
-| Preferences, memories, playbooks and schedules | Only if you turn on encrypted sync. They are encrypted on your computer, and I cannot read them |
+| Your plan and when it ends | To know which features you can use |
+| Preferences, memories, playbooks, agents and schedules | Only if you turn on encrypted sync. They are encrypted on your computer, and I cannot read them |
 
 A new task's title can be the first words of your message, so do not start a message with something secret.
 
@@ -37,7 +38,7 @@ Supabase also handles technical information that comes with every connection, su
 
 **Services you connect.** Web search, GitHub, connectors, and pages the agent opens receive what is needed for the request.
 
-**Requests that the app makes by itself.** It gets a public list of model prices from OpenRouter, and checks GitHub for a new version. Downloading a speech model contacts Hugging Face. These requests contain nothing about your work, but the service can see your IP address. You can turn off the check for updates in Settings.
+**Requests that the app makes by itself.** It gets a public list of model prices from OpenRouter, checks GitHub for a new version, and asks your Vision AI account which plan you have and which versions still work. Downloading a speech model contacts Hugging Face. These requests contain nothing about your work, but the service can see your IP address. You can turn off the check for updates in Settings. Local mode stops all of them, but after 30 days without a plan check some features pause until the app has connected once.
 
 Commands and programs that the agent runs on your computer can make their own requests. The app cannot list or limit those unless you turn on the sandbox.
 

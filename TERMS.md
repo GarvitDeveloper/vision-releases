@@ -20,9 +20,19 @@ Vision AI is an agent. Depending on your settings it can change and delete files
 
 ## Your license
 
-I give you a personal, worldwide, non-exclusive license to install and use Vision AI at no charge, at home or at work. You may not sell it, offer it as your own, or remove its notices. You may not copy its code or take it apart, except where the law or the license of an open source part allows it.
+I give you a personal, worldwide, non-exclusive license to install and use Vision AI, at home or at work, under these terms. The license lasts as long as you follow them and I offer the app. You may not sell it, get around its plan or version checks, offer it as your own, or remove its notices. You may not copy its code or take it apart, except where the law or the license of an open source part allows it.
 
 Vision AI contains open source software under its own licenses. They are listed in Settings, Data and about, and they take priority for those parts.
+
+## Price and plans
+
+Vision AI is free now. That is not a promise that it stays free. I may later offer paid plans, move existing features into them, change what is included, or end support for old versions. This also applies to copies that you installed earlier.
+
+- The app tells you before a feature that you can use for free starts to need a plan.
+- You are never charged without choosing a plan and agreeing to its price.
+- If you do not want a plan, you keep the features of the free one, and you can export your data.
+
+The app checks your plan with your account. If it cannot connect for 30 days, some features, such as agents and scheduled tasks, pause until it has connected once. Local mode has to be off for that moment.
 
 ## Your content
 
