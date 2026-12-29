@@ -181,6 +181,45 @@ sudo mkdir -p /usr/local/bin && sudo ln -sf "/Applications/Vision AI.app/Content
 The Windows installer and the deb package set up the command for you. The AppImage contains only the
 app.
 
+## Permissions
+
+- Ask first asks before writes, commands, desktop control, web access, connector tools and anything
+  outside the workspace.
+- Plan only reads. It cannot change files or run commands.
+- Auto works without asking. Settings, Permissions lists what it still asks about: deleting, sending,
+  changing git history, changing the system, and (off by default) changing files outside the project.
+- Full access never asks.
+- Locked folders are refused in every mode.
+
+Auto mode reads the text of a command to judge it. A script that the agent runs can do anything your
+user account can do, so this is a safeguard and not a sandbox.
+
+For a real boundary, turn on the sandbox in Settings, Permissions. The macOS sandbox lets commands
+write only inside the workspace and hides keys and other private folders. Docker works on every
+system and shows commands nothing but the workspace. Network access is off unless you allow it.
+Programs started to test your app need the desktop, so they run outside the sandbox.
+
+Before each message the app takes a snapshot of the folder in its own data folder. "Undo everything"
+and editing a message can restore it, including changes made by commands. Files that git ignores are
+not covered, and neither are folders with more than 60,000 files.
+
+Reading and pressing controls uses the system's accessibility data. macOS asks for permission under
+Accessibility and Screen Recording. Windows needs no permission, but apps that run as administrator
+are out of reach.
+
+Moving the mouse to the top-left corner stops desktop control. Only the primary display is supported.
+
+## Where data lives
+
+| Data | Place |
+| --- | --- |
+| Tasks, settings, memories, schedules, attachments, audit log, screenshots | The local data folder shown in Settings |
+| Model keys, GitHub token, session, connector values | Windows Credential Manager or macOS Keychain |
+| Profile, project names and instructions, task titles, audit summaries | The cloud project |
+| Message text and tool output | The cloud project, only if Sync message text is on |
+
+Deleting a task removes it here and in Supabase. Copies on other devices stay until deleted there.
+
 ## Help
 
 [Report a problem](https://github.com/GarvitDeveloper/vision-releases/issues). Reports are public, so
