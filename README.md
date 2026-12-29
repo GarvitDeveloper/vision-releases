@@ -72,9 +72,14 @@ You need 64-bit Windows 10 or 11. These steps have not been tried on a real Wind
 To remove it, use Settings, Apps, Installed apps.
 
 ## Install on Mac
-You must have a Mac with Apple silicon (M1 or newer). 
+You must have a Mac with Apple silicon (M1 or newer).
+
 Download `Vision-<version>-arm64.dmg` from the [Releases](https://github.com/GarvitDeveloper/vision-releases/releases) page. 
-Download the .DMG file and open it on your Mac. It might give a warning so go to **Settings > Privacy and Security** and there will be an option to open the app anyway.
+
+Download the .DMG file and open it on your Mac. 
+
+It might give a warning so go to **Settings > Privacy and Security** and there will be an option to open the app anyway.
+
 For the terminal command on a Mac, run this once, then type `vision` in any folder: 
 
 ```
