@@ -3,6 +3,10 @@
 # It runs here because public repositories build for free. The source code is private: it is fetched
 # with the secret SOURCE_TOKEN, which can only read, and is never saved here.
 # Everyone can read the logs, so the steps only print results.
+#
+# The draft is ready as soon as Windows and Linux are. GitHub sometimes has no Mac free for a long
+# time, so the Mac installers are added when they are done. Instead of waiting for them, drop the
+# file that packaging/build.sh made on your own Mac into the draft.
 name: Release
 on:
   workflow_dispatch:
@@ -60,26 +64,37 @@ jobs:
             exit 1
           fi
 
-  build:
+  windows-x64:
     needs: check
-    name: ${{ matrix.name }}
-    strategy:
-      fail-fast: false
-      matrix:
-        include:
-          - { name: mac-arm64, runner: macos-15, optional: false }
-          - { name: windows-x64, runner: windows-2022, optional: false }
-          - { name: linux-x64, runner: ubuntu-22.04, optional: true }
     uses: ./.github/workflows/build.yml
     with:
-      name: ${{ matrix.name }}
-      runner: ${{ matrix.runner }}
-      optional: ${{ matrix.optional }}
+      name: windows-x64
+      runner: windows-2022
       tag: ${{ needs.check.outputs.tag }}
     secrets:
       SOURCE_TOKEN: ${{ secrets.SOURCE_TOKEN }}
 
-  # GitHub has few Intel Macs, so this can wait in line for a long time. Nothing else waits for it.
+  linux-x64:
+    needs: check
+    uses: ./.github/workflows/build.yml
+    with:
+      name: linux-x64
+      runner: ubuntu-22.04
+      optional: true
+      tag: ${{ needs.check.outputs.tag }}
+    secrets:
+      SOURCE_TOKEN: ${{ secrets.SOURCE_TOKEN }}
+
+  mac-arm64:
+    needs: check
+    uses: ./.github/workflows/build.yml
+    with:
+      name: mac-arm64
+      runner: macos-15
+      tag: ${{ needs.check.outputs.tag }}
+    secrets:
+      SOURCE_TOKEN: ${{ secrets.SOURCE_TOKEN }}
+
   mac-x64:
     needs: check
     uses: ./.github/workflows/build.yml
@@ -91,7 +106,7 @@ jobs:
       SOURCE_TOKEN: ${{ secrets.SOURCE_TOKEN }}
 
   publish:
-    needs: [check, build]
+    needs: [check, windows-x64, linux-x64]
     runs-on: ubuntu-latest
     permissions:
       contents: write
@@ -106,30 +121,31 @@ jobs:
         with:
           path: installers
           merge-multiple: true
-          # Not mac-x64, which is added below when it is ready.
-          pattern: "{mac-arm64,windows-x64,linux-x64}"
+          pattern: "{windows-x64,linux-x64}"
       - run: packaging/publish.sh "$TAG" installers
         env:
           TAG: ${{ needs.check.outputs.tag }}
           RELEASES_REPO: ${{ github.repository }}
           GH_TOKEN: ${{ github.token }}
 
-  add-mac-x64:
-    needs: [check, publish, mac-x64]
-    runs-on: ubuntu-latest
+  add-mac-arm64:
+    needs: [check, publish, mac-arm64]
+    uses: ./.github/workflows/add.yml
     permissions:
       contents: write
-    steps:
-      - uses: actions/checkout@v4
-        with:
-          repository: ${{ env.SOURCE_REPO }}
-          ref: refs/tags/${{ needs.check.outputs.tag }}
-          token: ${{ secrets.SOURCE_TOKEN }}
-          persist-credentials: false
-      - uses: actions/download-artifact@v4
-        with: { name: mac-x64, path: installers }
-      - run: packaging/add-installer.sh "$TAG" installers/*.dmg
-        env:
-          TAG: ${{ needs.check.outputs.tag }}
-          RELEASES_REPO: ${{ github.repository }}
-          GH_TOKEN: ${{ github.token }}
+    with:
+      name: mac-arm64
+      tag: ${{ needs.check.outputs.tag }}
+    secrets:
+      SOURCE_TOKEN: ${{ secrets.SOURCE_TOKEN }}
+
+  add-mac-x64:
+    needs: [check, publish, mac-x64]
+    uses: ./.github/workflows/add.yml
+    permissions:
+      contents: write
+    with:
+      name: mac-x64
+      tag: ${{ needs.check.outputs.tag }}
+    secrets:
+      SOURCE_TOKEN: ${{ secrets.SOURCE_TOKEN }}

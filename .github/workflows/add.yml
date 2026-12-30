@@ -1,0 +1,36 @@
+# Adds a Mac installer to the release that exists already. release.yml uses it.
+name: Add
+on:
+  workflow_call:
+    inputs:
+      name: { type: string, required: true }
+      tag: { type: string, required: true }
+    secrets:
+      SOURCE_TOKEN: { required: true }
+permissions:
+  contents: read
+
+jobs:
+  add:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    # Both Mac installers change the list of checksums, so only one is added at a time.
+    concurrency:
+      group: add-${{ inputs.tag }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          repository: GarvitDeveloper/vision-ai
+          ref: refs/tags/${{ inputs.tag }}
+          token: ${{ secrets.SOURCE_TOKEN }}
+          persist-credentials: false
+      - uses: actions/download-artifact@v4
+        with:
+          name: ${{ inputs.name }}
+          path: installers
+      - run: packaging/add-installer.sh "$TAG" installers/*.dmg
+        env:
+          TAG: ${{ inputs.tag }}
+          RELEASES_REPO: ${{ github.repository }}
+          GH_TOKEN: ${{ github.token }}

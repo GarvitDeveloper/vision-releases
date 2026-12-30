@@ -41,11 +41,17 @@ jobs:
             libxcb-randr0 libxcb-render-util0 libxcb-shape0 libxcb-xinerama0 libasound2
           sudo curl -fsSL -o /usr/local/bin/appimagetool https://github.com/AppImage/appimagetool/releases/download/continuous/appimagetool-x86_64.AppImage
           sudo chmod +x /usr/local/bin/appimagetool
-      - name: Install Intel Mac tools
+      - name: Find Intel Mac tools
         if: inputs.name == 'mac-x64'
         run: |
-          brew install rust openssl@3 cmake
-          echo "OPENSSL_DIR=$(brew --prefix openssl@3)" >> "$GITHUB_ENV"
+          # GitHub's Macs come with Rust and CMake. Homebrew would build them from source for hours.
+          cargo --version
+          cmake --version
+          openssl="$(brew --prefix openssl@3)"
+          if [[ ! -f "$openssl/lib/libssl.a" ]]; then
+            HOMEBREW_NO_INSTALL_UPGRADE=1 brew install openssl@3
+          fi
+          echo "OPENSSL_DIR=$openssl" >> "$GITHUB_ENV"
           echo "OPENSSL_STATIC=1" >> "$GITHUB_ENV"
       - name: Install Windows tools
         if: runner.os == 'Windows'
@@ -89,6 +95,6 @@ jobs:
           status=0
           "${tests[@]}" > "$RUNNER_TEMP/tests.log" 2>&1 || status=$?
           # The names of failed tests, without the values and code that belong to them.
-          grep -aE '^(FAILED|ERROR) ' "$RUNNER_TEMP/tests.log" | sed 's/ - .*//' || true
+          grep -aE '^(FAILED|ERROR) ' "$RUNNER_TEMP/tests.log" | sed 's/ - .*//; s/^/::warning::/' || true
           grep -aE '[0-9]+ (passed|failed|error)' "$RUNNER_TEMP/tests.log" | tail -n 1 || true
           exit "$status"
