@@ -1,0 +1,135 @@
+# Builds the installers of Vision AI and puts them on this page as a draft release.
+#
+# It runs here because public repositories build for free. The source code is private: it is fetched
+# with the secret SOURCE_TOKEN, which can only read, and is never saved here.
+# Everyone can read the logs, so the steps only print results.
+name: Release
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: Version to build, such as 1.9.3
+        required: true
+        type: string
+permissions:
+  contents: read
+concurrency:
+  group: release-${{ inputs.version }}
+  cancel-in-progress: true
+env:
+  SOURCE_REPO: GarvitDeveloper/vision-ai
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    outputs:
+      tag: ${{ steps.tag.outputs.tag }}
+    steps:
+      - name: Read the version
+        id: tag
+        env:
+          VERSION: ${{ inputs.version }}
+        run: |
+          version="${VERSION#v}"
+          if [[ ! "$version" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
+            echo "::error::Type a version such as 1.9.3."
+            exit 1
+          fi
+          echo "tag=v$version" >> "$GITHUB_OUTPUT"
+      - name: Look for the secret
+        env:
+          SOURCE_TOKEN: ${{ secrets.SOURCE_TOKEN }}
+        run: |
+          if [[ -z "$SOURCE_TOKEN" ]]; then
+            echo "::error::Add the secret SOURCE_TOKEN under Settings, Secrets and variables, Actions."
+            exit 1
+          fi
+      - uses: actions/checkout@v4
+        with:
+          repository: ${{ env.SOURCE_REPO }}
+          ref: refs/tags/${{ steps.tag.outputs.tag }}
+          token: ${{ secrets.SOURCE_TOKEN }}
+          persist-credentials: false
+      - name: Compare the tag with the version of the app
+        env:
+          TAG: ${{ steps.tag.outputs.tag }}
+        run: |
+          version="$(sed -n 's/^__version__ = "\(.*\)"$/\1/p' backend/vision/__init__.py)"
+          if [[ "$TAG" != "v$version" ]]; then
+            echo "::error::The tag is $TAG, but the app is $version."
+            exit 1
+          fi
+
+  build:
+    needs: check
+    name: ${{ matrix.name }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { name: mac-arm64, runner: macos-15, optional: false }
+          - { name: windows-x64, runner: windows-2022, optional: false }
+          - { name: linux-x64, runner: ubuntu-22.04, optional: true }
+    uses: ./.github/workflows/build.yml
+    with:
+      name: ${{ matrix.name }}
+      runner: ${{ matrix.runner }}
+      optional: ${{ matrix.optional }}
+      tag: ${{ needs.check.outputs.tag }}
+    secrets:
+      SOURCE_TOKEN: ${{ secrets.SOURCE_TOKEN }}
+
+  # GitHub has few Intel Macs, so this can wait in line for a long time. Nothing else waits for it.
+  mac-x64:
+    needs: check
+    uses: ./.github/workflows/build.yml
+    with:
+      name: mac-x64
+      runner: macos-15-intel
+      tag: ${{ needs.check.outputs.tag }}
+    secrets:
+      SOURCE_TOKEN: ${{ secrets.SOURCE_TOKEN }}
+
+  publish:
+    needs: [check, build]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          repository: ${{ env.SOURCE_REPO }}
+          ref: refs/tags/${{ needs.check.outputs.tag }}
+          token: ${{ secrets.SOURCE_TOKEN }}
+          persist-credentials: false
+      - uses: actions/download-artifact@v4
+        with:
+          path: installers
+          merge-multiple: true
+          # Not mac-x64, which is added below when it is ready.
+          pattern: "{mac-arm64,windows-x64,linux-x64}"
+      - run: packaging/publish.sh "$TAG" installers
+        env:
+          TAG: ${{ needs.check.outputs.tag }}
+          RELEASES_REPO: ${{ github.repository }}
+          GH_TOKEN: ${{ github.token }}
+
+  add-mac-x64:
+    needs: [check, publish, mac-x64]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          repository: ${{ env.SOURCE_REPO }}
+          ref: refs/tags/${{ needs.check.outputs.tag }}
+          token: ${{ secrets.SOURCE_TOKEN }}
+          persist-credentials: false
+      - uses: actions/download-artifact@v4
+        with: { name: mac-x64, path: installers }
+      - run: packaging/add-installer.sh "$TAG" installers/*.dmg
+        env:
+          TAG: ${{ needs.check.outputs.tag }}
+          RELEASES_REPO: ${{ github.repository }}
+          GH_TOKEN: ${{ github.token }}
