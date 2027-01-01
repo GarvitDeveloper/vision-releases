@@ -13,7 +13,7 @@ Vision AI is a desktop app and command line tool made by Garvit Nagpal ("I", "me
 
 ## What stays on your computer
 
-Tasks, messages, attachments, screenshots, settings, memories, schedules, playbooks, snapshots of project folders and logs are stored in the app's data folder. The folder is shown in Settings, Data and about. API keys and your session are stored in your system's credential store, such as macOS Keychain or Windows Credential Manager. Your microphone is only on while you record. Speech is turned into text on your computer, and the sound is not saved.
+Tasks, messages, attachments, screenshots, settings, memories, schedules, playbooks, teams, knowledge bases, snapshots of project folders and logs are stored in the app's data folder. The folder is shown in Settings, Data and about. API keys and your session are stored in your system's credential store, such as macOS Keychain or Windows Credential Manager. Your microphone is only on while you record. Speech is turned into text on your computer, and the sound is not saved.
 
 ## What your account stores
 
@@ -34,7 +34,7 @@ Supabase also handles technical information that comes with every connection, su
 
 ## What goes to other services
 
-**The AI provider you choose.** When you send a message to a cloud model, the app sends that message, the conversation, and whatever the agent reads for the task to that provider. This can include file contents, command output, web pages and pictures of your screen. It goes directly from your computer to the provider with your own key, and not through me. The provider's own terms and privacy policy apply. With a model that runs on your computer, such as one from Ollama or LM Studio, this information stays on your computer.
+**The AI provider you choose.** When you send a message to a cloud model, the app sends that message, the conversation, and whatever the agent reads for the task to that provider. This can include file contents, command output, web pages and pictures of your screen. In a team, each agent sends its own part to the model you chose for it, including passages it finds in a knowledge base. If you turn on search by meaning, the texts of that knowledge base go to the embedding model you choose. It goes directly from your computer to the provider with your own key, and not through me. The provider's own terms and privacy policy apply. With a model that runs on your computer, such as one from Ollama or LM Studio, this information stays on your computer.
 
 **Services you connect.** Web search, GitHub, connectors, and pages the agent opens receive what is needed for the request.
 
